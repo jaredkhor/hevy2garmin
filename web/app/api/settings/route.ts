@@ -3,7 +3,9 @@ import { cookies } from "next/headers";
 import { getDb } from "@/lib/db";
 import { normaliseTimeZone } from "@/lib/timezone";
 import { saveGithubPat } from "@/lib/github";
+import { readAutoSync } from "@/lib/auto-sync";
 import { saveConfigKey } from "@/lib/config";
+import { autoSyncSwitchedOff } from "@/lib/scheduled-sync";
 import { verifySession, SESSION_COOKIE, authEnabled } from "@/lib/auth";
 
 // Writes config to the live hevy2garmin Postgres (app_cache) at request time.
@@ -186,7 +188,9 @@ export async function POST(request: Request) {
 
   try {
     if (githubPat) await saveGithubPat(sql, githubPat);
+    const wasOn = changes.auto_sync?.enabled === false && (await readAutoSync(sql)).enabled;
     for (const key of keys) await saveConfigKey(sql, key, changes[key]);
+    if (wasOn) await autoSyncSwitchedOff(sql);
     return NextResponse.json({ ok: true, saved: githubPat ? [...keys, "github_pat"] : keys });
   } catch (err) {
     console.error("settings write failed:", err);

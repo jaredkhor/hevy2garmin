@@ -24,4 +24,4 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
-      - uses: drkostas/soma-style/app-pictures@22e02d33911bb4d7dae42a8c9636ec92985982b5
+      - uses: drkostas/soma-style/app-pictures@53b9372b58df2472a9f0f389f13da5171dbfb62f
